@@ -1,0 +1,7 @@
+{
+  "name": "obgyne-tablet",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

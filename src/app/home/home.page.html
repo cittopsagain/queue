@@ -1,0 +1,36 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>
+      Blank
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Blank</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <div id="container">
+    <div *ngIf="isTablet">
+      <h1>Detected: Android Tablet</h1>
+      <p>Optimizing layout for tablet...</p>
+    </div>
+    <div *ngIf="isPC">
+      <h1>Detected: Desktop PC (Ubuntu)</h1>
+      <p>Optimizing layout for PC...</p>
+    </div>
+
+    <div *ngIf="deviceInfo">
+      <hr>
+      <p><strong>Device Details:</strong></p>
+      <ul>
+        <li>Model: {{ deviceInfo.model }}</li>
+        <li>OS: {{ deviceInfo.operatingSystem }}</li>
+        <li>Capacitor Platform: {{ deviceInfo.platform }}</li>
+      </ul>
+    </div>
+  </div>
+</ion-content>

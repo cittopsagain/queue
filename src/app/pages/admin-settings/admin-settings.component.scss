@@ -1,0 +1,21 @@
+.settings-container {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.rotating {
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.bluetooth-section {
+  margin-top: 20px;
+}
+
+ion-radio-group {
+  width: 100%;
+}

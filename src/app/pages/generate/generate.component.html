@@ -1,0 +1,128 @@
+<div class="generate-queue-container">
+  <!-- Header Section -->
+  <header class="header-section">
+    <div class="clinic-header">
+      <div class="clinic-info" (click)="onHeaderClick()">
+        <div class="clinic-name-row">
+          <h1 class="clinic-name">DR. RUBY ROSE ROBLES</h1>
+          <span class="specialty-badge">OBGYN-SONOLOGIST</span>
+        </div>
+        <p class="clinic-subtitle">Specializing in Maternal and Fetal Medicine</p>
+      </div>
+    </div>
+    <div class="date-time-display">
+      <div class="time-info">{{ currentTime }}</div>
+      <div class="date-info">{{ currentDate | date: 'EEEE, MMMM d, y' }}</div>
+    </div>
+  </header>
+
+  <main class="main-content" [class.blur]="isProcessing || showSuccess">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+      <h2 class="welcome-title">Welcome!</h2>
+      <p class="welcome-subtitle">Please select the service you need today</p>
+    </div>
+
+    <!-- Service Selection Grid -->
+    <div class="services-container">
+      <div class="service-grid">
+        <button class="service-card consultation" (click)="selectService('Consultation')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>medical_services</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Consultation</h3>
+            <p class="service-description">General check-up & medical advice</p>
+          </div>
+          <div class="card-footer">A</div>
+        </button>
+
+        <button class="service-card followup" (click)="selectService('Follow-up')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>assignment_turned_in</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Follow-up</h3>
+            <p class="service-description">Routine check after treatment</p>
+          </div>
+          <div class="card-footer">B</div>
+        </button>
+
+        <button class="service-card ultrasound" (click)="selectService('Ultrasound')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>monitor_heart</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Ultrasound</h3>
+            <p class="service-description">Diagnostic imaging & scan</p>
+          </div>
+          <div class="card-footer">C</div>
+        </button>
+
+        <button class="service-card laboratory" (click)="selectService('Laboratory')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>science</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Laboratory</h3>
+            <p class="service-description">Tests and blood work</p>
+          </div>
+          <div class="card-footer">D</div>
+        </button>
+
+        <button class="service-card prenatal" (click)="selectService('Prenatal')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>pregnant_woman</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Prenatal Care</h3>
+            <p class="service-description">Pregnancy health monitoring</p>
+          </div>
+          <div class="card-footer">E</div>
+        </button>
+
+        <button class="service-card emergency" (click)="selectService('Emergency')" [disabled]="isProcessing">
+          <div class="card-icon"><mat-icon>emergency</mat-icon></div>
+          <div class="card-body">
+            <h3 class="service-name">Emergency</h3>
+            <p class="service-description">Urgent medical attention</p>
+          </div>
+          <div class="card-footer">F</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Operating Hours -->
+    <div class="info-bar">
+      <mat-icon>schedule</mat-icon>
+      <span>Operating Hours: Monday, Wednesday to Saturday | 9:00 AM - 3:00 PM</span>
+    </div>
+  </main>
+
+  <!-- Overlay for Processing -->
+  <div class="overlay" *ngIf="isProcessing">
+    <div class="processing-card">
+      <div class="spinner"></div>
+      <h3>Generating Your Ticket</h3>
+      <p>Please wait a moment...</p>
+    </div>
+  </div>
+
+  <!-- Overlay for Success -->
+  <div class="overlay" *ngIf="showSuccess">
+    <div class="success-card">
+      <div class="success-icon-container">
+        <mat-icon class="success-icon">check_circle</mat-icon>
+      </div>
+      <div class="success-content">
+        <p class="success-label">Your Queue Number is</p>
+        <h2 class="queue-number">{{ queueNumber }}</h2>
+        <p class="service-label">{{ selectedServiceName }}</p>
+      </div>
+      <div class="ticket-status">
+        <mat-icon>print</mat-icon>
+        <span>Printing your ticket...</span>
+      </div>
+      <button class="reset-button" (click)="resetState()">Done</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer-section">
+    <p class="copyright">© {{ currentYear }} Dr. Ruby Rose Robles Clinic. All rights reserved.</p>
+    <div class="security-info">
+      <mat-icon>lock</mat-icon>
+      <span>Your information is secure and confidential</span>
+    </div>
+  </footer>
+</div>

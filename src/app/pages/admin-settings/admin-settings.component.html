@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="goBack()">
+        <ion-icon name="arrow-back"></ion-icon>
+        Back
+      </ion-button>
+    </ion-buttons>
+    <ion-title>Printer Configuration</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="save()" fill="solid" color="success">
+        Save
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="settings-container">
+    <ion-list>
+      <ion-list-header>
+        <ion-label>Printer Interface</ion-label>
+      </ion-list-header>
+
+      <ion-radio-group [(ngModel)]="settings.type" (ionChange)="scanDevices()">
+        <ion-item *ngIf="!isDesktop">
+          <ion-icon name="bluetooth-outline" slot="start"></ion-icon>
+          <ion-label>Bluetooth Thermal Printer (Tablet)</ion-label>
+          <ion-radio slot="end" value="bluetooth"></ion-radio>
+        </ion-item>
+        <ion-item *ngIf="isDesktop">
+          <ion-icon name="hardware-chip-outline" slot="start"></ion-icon>
+          <ion-label>Serial Printer (Ubuntu PC)</ion-label>
+          <ion-radio slot="end" value="serial"></ion-radio>
+        </ion-item>
+      </ion-radio-group>
+    </ion-list>
+
+    <div *ngIf="settings.type === 'serial' && isDesktop" class="serial-section ion-padding">
+      <ion-button expand="block" (click)="connectSerial()" color="secondary">
+        <ion-icon name="link-outline" slot="start"></ion-icon>
+        Select Printer Port
+      </ion-button>
+      <div *ngIf="settings.address === 'web-serial'" class="ion-margin-top ion-text-center">
+        <p><ion-icon name="checkmark-circle" color="success"></ion-icon> Serial Port Selected</p>
+      </div>
+      <ion-card color="warning" class="ion-margin-top">
+        <ion-card-header>
+          <ion-card-title style="font-size: 1.1rem;">
+            <ion-icon name="alert-circle-outline"></ion-icon> Ubuntu Permission Required
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p>The browser needs permission to access <b>/dev/rfcomm0</b>. Please run this command in your terminal and <b>restart your computer</b>:</p>
+          <code style="display: block; padding: 10px; background: #eee; margin-top: 5px;">sudo usermod -a -G dialout $USER</code>
+        </ion-card-content>
+      </ion-card>
+    </div>
+
+    <div *ngIf="settings.type === 'bluetooth' && !isDesktop" class="bluetooth-section">
+      <ion-list-header>
+        <ion-label>Bluetooth Devices</ion-label>
+        <ion-button (click)="scanDevices()" slot="end">
+          <ion-icon name="refresh" [class.rotating]="isScanning"></ion-icon>
+          Rescan
+        </ion-button>
+      </ion-list-header>
+
+      <ion-item *ngIf="isScanning">
+        <ion-spinner name="crescent" slot="start"></ion-spinner>
+        <ion-label>Scanning for available printers...</ion-label>
+      </ion-item>
+
+      <div *ngIf="!isScanning">
+        <ion-item *ngFor="let device of bluetoothDevices" button (click)="selectBluetoothDevice(device)">
+          <ion-icon name="print-outline" slot="start" [color]="settings.address === (device.address || device.id) ? 'success' : ''"></ion-icon>
+          <ion-label>
+            <h2>{{ device.name || 'Unknown Device' }}</h2>
+            <p>{{ device.address || device.id }}</p>
+          </ion-label>
+          <ion-icon *ngIf="settings.address === (device.address || device.id)" name="checkmark-circle" slot="end" color="success"></ion-icon>
+        </ion-item>
+
+        <ion-item *ngIf="bluetoothDevices.length === 0">
+          <ion-label color="medium">No Bluetooth devices found.</ion-label>
+        </ion-item>
+      </div>
+    </div>
+
+    <div *ngIf="settings.type === 'usb'" class="usb-section ion-padding">
+      <ion-card color="light">
+        <ion-card-content>
+          <p>Connect your thermal printer via USB cable. Ensure your printer is compatible with Android USB communication.</p>
+          <p class="ion-margin-top ion-text-italic">Wait for automatic connection when printing.</p>
+        </ion-card-content>
+      </ion-card>
+    </div>
+  </div>
+</ion-content>
