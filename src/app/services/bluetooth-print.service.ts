@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 import { SettingsService, PrinterSettings } from './settings.service';
 import { DeviceDetectionService } from './device-detection.service';
+import { BleClient, BluetoothLe } from '@capacitor-community/bluetooth-le';
+import {QueueResponse} from "./queue.service";
+import {environment} from "../../environments/environment";
 
 @Injectable({
   providedIn: 'root'
@@ -33,6 +36,9 @@ export class BluetoothPrintService {
       return [];
     }
 
+    // Check and request permissions for Android 12+
+    await this.checkBluetoothPermissions();
+
     return new Promise((resolve, reject) => {
       if (!this.bluetooth) {
         reject('Bluetooth plugin not available');
@@ -47,12 +53,54 @@ export class BluetoothPrintService {
   }
 
   /**
+   * Check and request necessary Bluetooth permissions for Android 12+
+   */
+  private async checkBluetoothPermissions(): Promise<void> {
+    const info = await this.deviceDetection.getDeviceInfo();
+    // Only needed for Android
+    if (info.platform !== 'android') return;
+
+    try {
+      // First initialize and request permissions via Capacitor Bluetooth LE plugin
+      // This is necessary for Android 12+ (API level 31+)
+      await BleClient.initialize({ androidNeverForLocation: true });
+      console.log('Bluetooth LE initialized and permissions requested');
+
+    } catch (e) {
+      console.error('Error initializing Bluetooth LE / requesting permissions:', e);
+    }
+
+    // Still check if bluetooth is enabled using the serial plugin
+    return new Promise((resolve, reject) => {
+      if (!this.bluetooth) {
+        resolve(); // Can't check enabled if plugin not there, but let listDevices handle it
+        return;
+      }
+
+      this.bluetooth.isEnabled(() => {
+        resolve();
+      }, async () => {
+        // Bluetooth might be disabled, or permissions missing.
+        // Let's try to enable it which often triggers permission prompts.
+        this.bluetooth.enable(() => {
+          resolve();
+        }, (err: any) => {
+          reject('Bluetooth is not enabled or permission denied: ' + err);
+        });
+      });
+    });
+  }
+
+  /**
    * Connect to a specific device by MAC address
    */
   async connect(address: string): Promise<void> {
     if (await this.deviceDetection.isDesktopPC()) {
       return this.connectWebSerial();
     }
+
+    // Check and request permissions
+    await this.checkBluetoothPermissions();
 
     return new Promise((resolve, reject) => {
       if (!this.bluetooth) {
@@ -63,6 +111,7 @@ export class BluetoothPrintService {
         console.log('Connected to printer');
         resolve();
       }, (error: any) => {
+        console.error('Connection error:', error);
         reject(error);
       });
     });
@@ -102,6 +151,23 @@ export class BluetoothPrintService {
   }
 
   /**
+   * Check if bluetooth is currently connected
+   */
+  async isConnected(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (!this.bluetooth) {
+        resolve(false);
+        return;
+      }
+      this.bluetooth.isConnected(() => {
+        resolve(true);
+      }, () => {
+        resolve(false);
+      });
+    });
+  }
+
+  /**
    * Disconnect from current device
    */
   async disconnect(): Promise<void> {
@@ -127,8 +193,8 @@ export class BluetoothPrintService {
   /**
    * Print the queue ticket based on saved settings
    */
-  async printQueueTicket(serviceName: string, queueNumber: string): Promise<void> {
-    const settings = this.settingsService.getSettings();
+  async printQueueTicket(serviceName: string, queueNumber: QueueResponse): Promise<void> {
+    const settings = await this.settingsService.getSettings();
     const data = this.generateTicketData(serviceName, queueNumber);
 
     if (settings.type === 'usb') {
@@ -144,7 +210,9 @@ export class BluetoothPrintService {
   /**
    * Helper to format ESC/POS ticket data
    */
-  private generateTicketData(serviceName: string, queueNumber: string): string {
+  private generateTicketData(serviceName: string, res: QueueResponse): string {
+    let preRegistrationUrl = environment.preRegistrationUrl;
+
     // ESC/POS Commands
     const ESC = '\x1B';
     const GS = '\x1D';
@@ -171,20 +239,39 @@ export class BluetoothPrintService {
 
     let data = '';
     data += CENTER + BOLD_ON + 'DR. RUBY ROSE ROBLES' + BOLD_OFF + LINE_FEED;
-    data += CENTER + 'OBGYN-SONOLOGIST' + LINE_FEED;
+    data += CENTER + 'OBGYN' + LINE_FEED;
     data += '--------------------------------' + LINE_FEED;
-    data += LINE_FEED;
-    data += CENTER + 'Service:' + LINE_FEED;
-    data += CENTER + BOLD_ON + serviceName.toUpperCase() + BOLD_OFF + LINE_FEED;
-    data += LINE_FEED;
-    data += CENTER + DOUBLE_SIZE + queueNumber + RESET_SIZE + LINE_FEED;
-    data += LINE_FEED;
+    data += CENTER + 'Service: ' + BOLD_ON + serviceName.toUpperCase() + BOLD_OFF + LINE_FEED;
+    data += CENTER + DOUBLE_SIZE + res.data.queueNumber + RESET_SIZE + LINE_FEED;
     data += '--------------------------------' + LINE_FEED;
-    data += LEFT + 'Date: ' + dateStr + LINE_FEED;
-    data += LEFT + 'Time: ' + timeStr + LINE_FEED;
-    data += LINE_FEED;
+    data += LEFT + 'Date: ' + dateStr + ' ' + timeStr + LINE_FEED;
     data += CENTER + 'Please wait for your turn.' + LINE_FEED;
-    data += LINE_FEED + LINE_FEED + LINE_FEED + LINE_FEED; // Extra lines for paper cutting
+    data += LINE_FEED;
+
+    // QR Code for registration
+    const qrData = preRegistrationUrl + '/' + res.data.queueNumber + '/' + res.data.queueId + '/' + res.data.service + '/' + res.data.deviceId + '/' + res.data.requestSignature;
+    const store_len = qrData.length + 3;
+    const pl = store_len % 256;
+    const ph = Math.floor(store_len / 256);
+
+    data += CENTER;
+    // Initialize printer (optional but good practice)
+    data += ESC + '@';
+    data += CENTER;
+
+    // QR Code for Xprinter / Standard ESC POS
+    data += GS + '(k' + '\x03\x00\x31\x43\x03'; // Set module size to 3
+    data += GS + '(k' + '\x03\x00\x31\x45\x30'; // Set error correction level to L
+    data += GS + '(k' + String.fromCharCode(pl) + String.fromCharCode(ph) + '\x31\x50\x30' + qrData; // Store QR data
+    data += GS + '(k' + '\x03\x00\x31\x51\x30'; // Print QR code
+    data += LINE_FEED;
+    data += CENTER + 'Please scan the QR code to' + LINE_FEED;
+    data += CENTER + 'encode personal details' + LINE_FEED;
+
+    // Cut paper (GS V 66 0) - Most Xprinters support this partial cut
+    data += LINE_FEED + LINE_FEED + LINE_FEED;
+    data += GS + 'V' + '\x42' + '\x00';
+
     return data;
   }
 
@@ -197,20 +284,41 @@ export class BluetoothPrintService {
     }
 
     try {
-      // If we have an address, try to connect first if not already connected
+      // Connect to printer (or reuse existing connection)
       if (address) {
-        await this.connect(address);
+        const connected = await this.isConnected();
+        if (!connected) {
+          console.log('Printer not connected. Attempting to connect to:', address);
+          await this.connect(address);
+        }
       }
 
-      return new Promise((resolve, reject) => {
+      // Send the print data
+      await new Promise<void>((resolve, reject) => {
         this.bluetooth.write(data, () => {
+          console.log('Print data sent successfully');
           resolve();
         }, (error: any) => {
           reject(error);
         });
       });
+
+      // Wait a bit for data to finish sending before disconnecting
+      // especially important for larger print jobs
+      await new Promise(r => setTimeout(r, 500));
+
+      // Disconnect to release the socket and prevent future "socket closed" errors
+      console.log('Disconnecting from printer to release socket...');
+      await this.disconnect();
+
     } catch (error) {
       console.error('Bluetooth Printing error:', error);
+      // Ensure we attempt to disconnect even on error to clean up
+      try {
+        await this.disconnect();
+      } catch (e) {
+        // ignore disconnect error
+      }
       throw error;
     }
   }

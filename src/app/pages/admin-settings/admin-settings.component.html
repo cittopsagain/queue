@@ -17,6 +17,50 @@
 
 <ion-content class="ion-padding">
   <div class="settings-container">
+    <div *ngIf="settings.address" class="ion-padding">
+      <ion-button expand="block" (click)="testPrint()" color="warning">
+        <ion-icon name="print-outline" slot="start"></ion-icon>
+        Test Print
+      </ion-button>
+    </div>
+
+    <ion-list>
+      <ion-list-header>
+        <ion-label>API Connection</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-icon name="globe-outline" slot="start"></ion-icon>
+        <ion-label>
+          <h2>Server Status</h2>
+          <p>The IP address is determined by the build environment.</p>
+        </ion-label>
+        <ion-button slot="end" (click)="testApiConnection()" fill="clear" color="primary">
+          <ion-icon name="planet-outline" slot="start"></ion-icon>
+          Test
+        </ion-button>
+      </ion-item>
+      <ion-item *ngIf="apiResponse" lines="none" class="ion-no-padding">
+        <ion-label class="ion-padding-start ion-padding-bottom">
+          <p style="font-size: 0.8rem; color: var(--ion-color-success);">
+            <strong>Server Response:</strong> {{ apiResponse }}
+          </p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
+    <ion-list>
+      <ion-list-header>
+        <ion-label>Device Information</ion-label>
+      </ion-list-header>
+      <ion-item>
+        <ion-icon name="tablet-portrait-outline" slot="start"></ion-icon>
+        <ion-label>
+          <h2>Device ID</h2>
+          <p>{{ deviceId }}</p>
+        </ion-label>
+      </ion-item>
+    </ion-list>
+
     <ion-list>
       <ion-list-header>
         <ion-label>Printer Interface</ion-label>

@@ -5,9 +5,9 @@
       <div class="clinic-info" (click)="onHeaderClick()">
         <div class="clinic-name-row">
           <h1 class="clinic-name">DR. RUBY ROSE ROBLES</h1>
-          <span class="specialty-badge">OBGYN-SONOLOGIST</span>
+          <span class="specialty-badge">FPOGS</span>
         </div>
-        <p class="clinic-subtitle">Specializing in Maternal and Fetal Medicine</p>
+        <p class="clinic-subtitle">Obstetrician - Gynecologist</p>
       </div>
     </div>
     <div class="date-time-display">
@@ -71,21 +71,23 @@
           <div class="card-footer">E</div>
         </button>
 
-        <button class="service-card emergency" (click)="selectService('Emergency')" [disabled]="isProcessing">
+        <!--<button class="service-card emergency" (click)="selectService('Emergency')" [disabled]="isProcessing">
           <div class="card-icon"><mat-icon>emergency</mat-icon></div>
           <div class="card-body">
             <h3 class="service-name">Emergency</h3>
             <p class="service-description">Urgent medical attention</p>
           </div>
           <div class="card-footer">F</div>
-        </button>
+        </button>-->
       </div>
     </div>
 
     <!-- Operating Hours -->
-    <div class="info-bar">
-      <mat-icon>schedule</mat-icon>
-      <span>Operating Hours: Monday, Wednesday to Saturday | 9:00 AM - 3:00 PM</span>
+    <div class="bottom-info-container">
+      <div class="info-bar">
+        <mat-icon>schedule</mat-icon>
+        <span>Operating Hours: Monday, Wednesday to Saturday | 9:00 AM - 3:00 PM</span>
+      </div>
     </div>
   </main>
 

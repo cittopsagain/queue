@@ -3,7 +3,9 @@
 // The list of file replacements can be found in `angular.json`.
 
 export const environment = {
-  production: false
+  production: false,
+  apiUrl: 'http://192.168.1.21:1092/api/queue', // dev address
+  preRegistrationUrl: 'http://192.168.1.21:4200/pre-registration'
 };
 
 /*
