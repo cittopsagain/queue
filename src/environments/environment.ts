@@ -4,8 +4,8 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'http://192.168.8.199:1092/api/queue', // dev address
-  preRegistrationUrl: 'http://192.168.8.199:4200/pre-registration'
+  apiUrl: 'http://192.168.100.251:1092/api/queue', // dev address
+  preRegistrationUrl: 'http://192.168.100.251/pre-registration'
 };
 
 /*

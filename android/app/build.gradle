@@ -30,6 +30,10 @@ repositories {
     }
 }
 
+base {
+  archivesName = "obgynqueue"
+}
+
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
